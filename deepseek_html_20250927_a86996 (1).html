@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web to App Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        /* Animasi loading segitiga */
+        .triangle-loader {
+            width: 0;
+            height: 0;
+            border-left: 25px solid transparent;
+            border-right: 25px solid transparent;
+            border-bottom: 43.3px solid #3b82f6;
+            animation: spin 1.5s linear infinite, colorChange 3s ease-in-out infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes colorChange {
+            0%, 100% { border-bottom-color: #3b82f6; }
+            50% { border-bottom-color: #8b5cf6; }
+        }
+        
+        /* Transisi untuk form */
+        .form-transition {
+            transition: all 0.3s ease-in-out;
+        }
+        
+        /* Animasi untuk hasil */
+        .result-animation {
+            animation: fadeInUp 0.5s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-purple-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm py-4">
+        <div class="container mx-auto px-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <span class="material-icons text-blue-600 text-3xl">convert</span>
+                <h1 class="text-2xl font-bold text-gray-800">Web to App Generator</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="theme-toggle" class="p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors">
+                    <span class="material-icons text-gray-600">dark_mode</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Hero Section -->
+        <section class="text-center mb-12">
+            <h2 class="text-4xl font-bold text-gray-800 mb-4">Ubah Website Anda Menjadi Aplikasi Android</h2>
+            <p class="text-lg text-gray-600 max-w-2xl mx-auto">Dengan generator kami, konversi web ke aplikasi Android menjadi lebih mudah dan cepat. Cukup isi form di bawah ini dan dapatkan aplikasi Anda dalam hitungan menit.</p>
+        </section>
+
+        <!-- Form Section -->
+        <section class="bg-white rounded-xl shadow-lg p-6 mb-8 max-w-3xl mx-auto form-transition">
+            <div class="flex items-center mb-6">
+                <span class="material-icons text-blue-600 text-2xl mr-2">edit</span>
+                <h3 class="text-xl font-semibold text-gray-800">Detail Aplikasi</h3>
+            </div>
+            
+            <form id="app-form" class="space-y-6">
+                <!-- App Name -->
+                <div>
+                    <label for="app_name" class="block text-sm font-medium text-gray-700 mb-1">Nama Aplikasi</label>
+                    <input type="text" id="app_name" name="app_name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all" placeholder="Contoh: Toko Online Saya" required>
+                    <p class="text-xs text-gray-500 mt-1">Nama yang akan ditampilkan di aplikasi</p>
+                </div>
+                
+                <!-- Package Name -->
+                <div>
+                    <label for="package_name" class="block text-sm font-medium text-gray-700 mb-1">Package Name</label>
+                    <input type="text" id="package_name" name="package_name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all" placeholder="Contoh: com.contoh.tokoonline" required>
+                    <p class="text-xs text-gray-500 mt-1">Nama paket unik untuk aplikasi Anda (format: com.nama.aplikasi)</p>
+                </div>
+                
+                <!-- Version -->
+                <div>
+                    <label for="version" class="block text-sm font-medium text-gray-700 mb-1">Versi Aplikasi</label>
+                    <input type="number" id="version" name="version" min="1" step="0.1" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all" placeholder="Contoh: 1.0" required>
+                    <p class="text-xs text-gray-500 mt-1">Versi aplikasi (harus lebih besar atau sama dengan 1)</p>
+                </div>
+                
+                <!-- Website URL -->
+                <div>
+                    <label for="website_url" class="block text-sm font-medium text-gray-700 mb-1">URL Website</label>
+                    <input type="url" id="website_url" name="website_url" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all" placeholder="Contoh: https://website-saya.com" required>
+                    <p class="text-xs text-gray-500 mt-1">URL website yang akan dikonversi menjadi aplikasi</p>
+                </div>
+                
+                <!-- Theme Color -->
+                <div>
+                    <label for="theme_color" class="block text-sm font-medium text-gray-700 mb-1">Warna Tema</label>
+                    <div class="flex items-center space-x-3">
+                        <input type="color" id="theme_color" name="theme_color" value="#3b82f6" class="w-12 h-12 border border-gray-300 rounded-lg cursor-pointer">
+                        <input type="text" id="theme_color_text" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all" placeholder="#3b82f6" pattern="^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$" required>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Warna tema aplikasi dalam format HEX (contoh: #3b82f6)</p>
+                </div>
+                
+                <!-- Icon URL -->
+                <div>
+                    <label for="icon_url" class="block text-sm font-medium text-gray-700 mb-1">URL Icon (PNG)</label>
+                    <input type="url" id="icon_url" name="icon_url" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all" placeholder="Contoh: https://website-saya.com/icon.png" required>
+                    <p class="text-xs text-gray-500 mt-1">URL gambar icon aplikasi (format PNG)</p>
+                </div>
+                
+                <!-- Features -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Fitur Tambahan</label>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="features" value="fullscreen" class="rounded text-blue-600 focus:ring-blue-500">
+                            <span>Mode Layar Penuh</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="features" value="geolocation" class="rounded text-blue-600 focus:ring-blue-500">
+                            <span>Lokasi</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="features" value="camera" class="rounded text-blue-600 focus:ring-blue-500">
+                            <span>Kamera</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" name="features" value="notifications" class="rounded text-blue-600 focus:ring-blue-500">
+                            <span>Notifikasi</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Submit Button -->
+                <div class="pt-4">
+                    <button type="submit" id="generate-btn" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 px-4 rounded-lg font-medium hover:from-blue-700 hover:to-purple-700 transition-all duration-300 flex items-center justify-center">
+                        <span class="material-icons mr-2">rocket_launch</span>
+                        Generate Aplikasi
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Loading Section -->
+        <section id="loading-section" class="hidden bg-white rounded-xl shadow-lg p-8 mb-8 max-w-3xl mx-auto text-center">
+            <div class="triangle-loader mb-6"></div>
+            <h3 class="text-xl font-semibold text-gray-800 mb-2">Membuat Aplikasi Anda</h3>
+            <p class="text-gray-600 mb-4">Proses ini mungkin memakan waktu beberapa menit. Harap tunggu...</p>
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-4">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <p id="progress-text" class="text-sm text-gray-500">Mempersiapkan...</p>
+        </section>
+
+        <!-- Result Section -->
+        <section id="result-section" class="hidden bg-white rounded-xl shadow-lg p-6 mb-8 max-w-3xl mx-auto result-animation">
+            <div class="flex items-center mb-6">
+                <span class="material-icons text-green-600 text-2xl mr-2">check_circle</span>
+                <h3 class="text-xl font-semibold text-gray-800">Aplikasi Berhasil Dibuat!</h3>
+            </div>
+            
+            <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
+                <p class="text-green-700">Aplikasi Anda telah berhasil dibuat. Anda dapat mengunduhnya melalui tautan di bawah ini.</p>
+            </div>
+            
+            <div id="result-content" class="space-y-4">
+                <!-- Result content will be populated by JavaScript -->
+            </div>
+            
+            <div class="mt-6 flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-3">
+                <button id="new-app-btn" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center justify-center">
+                    <span class="material-icons mr-2">add</span>
+                    Buat Aplikasi Baru
+                </button>
+                <button id="copy-links-btn" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg font-medium hover:bg-gray-300 transition-colors flex items-center justify-center">
+                    <span class="material-icons mr-2">content_copy</span>
+                    Salin Tautan
+                </button>
+            </div>
+        </section>
+
+        <!-- Error Section -->
+        <section id="error-section" class="hidden bg-white rounded-xl shadow-lg p-6 mb-8 max-w-3xl mx-auto">
+            <div class="flex items-center mb-6">
+                <span class="material-icons text-red-600 text-2xl mr-2">error</span>
+                <h3 class="text-xl font-semibold text-gray-800">Terjadi Kesalahan</h3>
+            </div>
+            
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+                <p id="error-message" class="text-red-700"></p>
+            </div>
+            
+            <button id="try-again-btn" class="w-full bg-red-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-red-700 transition-colors flex items-center justify-center">
+                <span class="material-icons mr-2">refresh</span>
+                Coba Lagi
+            </button>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="mb-2">Web to App Generator &copy; 2023 - All rights reserved</p>
+            <p class="text-gray-400 text-sm">Dibuat dengan ❤️ untuk memudahkan konversi web ke aplikasi Android</p>
+        </div>
+    </footer>
+
+    <script>
+        // API Configuration
+        const webToApp = {
+            api: {
+                base: {
+                    firebase: 'https://www.googleapis.com',
+                    refresh: 'https://securetoken.googleapis.com',
+                    maker: 'https://cg-web-to-app-maker.websitetoapp.net'
+                },
+                endpoints: {
+                    signUp: (key) => `/identitytoolkit/v3/relyingparty/signupNewUser?key=${key}`,
+                    token: (key) => `/v1/token?key=${key}`,
+                    create: () => `/maker/create_web_app`,
+                    taskUpdates: (taskId) => `/maker/get_task_updates?task_id=${taskId}`
+                }
+            },
+            headers: {
+                'user-agent': 'NB Android/1.0.0',
+                'connection': 'Keep-Alive',
+                'content-type': 'application/json',
+                'accept': 'application/json'
+            },
+            utils: {
+                randomEmail: () => `${Math.random().toString(36).substring(2, 10)}@gmail.com`,
+                randomPassword: () => `NB${Math.random().toString(36).slice(-8)}`,
+                expiresAt: (s) => new Date(Date.now() + s * 1000).toISOString(),
+                isHexColor: (v) => /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(v),
+                isValidUrl: (u) => /^https?:\/\/.+/i.test(u),
+                isPhone: (p) => /^\+?[0-9\-\s]+$/.test(p),
+                isPngBuffer: (buf) => buf && buf.length >= 8 &&
+                    [0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A].every((b,i)=>buf[i]===b),
+                img: async (url) => {
+                    const res = await axios.get(url,{responseType:'arraybuffer', timeout:30000});
+                    return { 
+                        buffer: Buffer.from(res.data), 
+                        contentType: (res.headers['content-type']||'').toLowerCase() 
+                    };
+                },
+                link2Base64: async (url) => {
+                    const { buffer, contentType } = await webToApp.utils.img(url);
+                    if (contentType !== 'image/png' || !webToApp.utils.isPngBuffer(buffer)) {
+                        return { 
+                            success:false, 
+                            code:400, 
+                            result:{ 
+                                error:"Imagenya cuman bisa *PNG* doang bree.. 😗"
+                            }
+                        };
+                    }
+                    return { 
+                        success: true, 
+                        code: 200, 
+                        result:{ 
+                            base64:`data:image/png;base64,${buffer.toString('base64')}`
+                        }
+                    };
+                },
+                encodeFile: (zip) => encodeURIComponent((zip||'').replace(/\.zip$/i,'')),
+                getIcon: (name, style = "baseline") => {
+                    if (!name || typeof name !== "string") {
+                        return { 
+                            success: false, 
+                            code:400, 
+                            result:{ 
+                                error: "Nama iconnya kagak boleh kosong bree 😉"
+                            }
+                        };
+                    }
+                    const isStyle = ["baseline","outline","round","twotone","sharp"];
+                    const chosen = isStyle.includes(style) ? style : "baseline";
+                    return {
+                        success: true,
+                        code: 200,
+                        result: {
+                            url: `https://material-icons-v1.atrii.dev/icon/${encodeURIComponent(name)}?style=${encodeURIComponent(chosen)}`
+                        }
+                    };
+                }
+            },
+            session: {
+                load: async () => { 
+                    try { 
+                        return JSON.parse(localStorage.getItem('webToAppSession')); 
+                    } catch { 
+                        return null; 
+                    } 
+                },
+                save: async (data) => { 
+                    localStorage.setItem('webToAppSession', JSON.stringify(data)); 
+                }
+            },
+            request: {
+                signUp: async (email,password) => {
+                    const url = `${webToApp.api.base.firebase}${webToApp.api.endpoints.signUp(apikey)}`;
+                    return axios.post(url, { 
+                        email,
+                        password,
+                        clientType: 'CLIENT_TYPE_ANDROID'
+                    },{
+                        headers: webToApp.headers
+                    });
+                },
+                refreshToken: async (refreshToken) => {
+                    const url = `${webToApp.api.base.refresh}${webToApp.api.endpoints.token(apikey)}`;
+                    const payload = new URLSearchParams({grant_type:'refresh_token',refresh_token:refreshToken});
+                    return axios.post(url,
+                        payload, 
+                    {
+                        headers:
+                            { 
+                            ...webToApp.headers,
+                            'Content-Type':'application/x-www-form-urlencoded'
+                        }
+                    });
+                },
+                webview: async (payload) => {
+                    const url = `${webToApp.api.base.maker}${webToApp.api.endpoints.create()}`;
+                    return axios.post(
+                        url,
+                        payload,
+                    { 
+                        headers:webToApp.headers
+                    });
+                },
+                polling: async (taskId) => {
+                    const url = `${webToApp.api.base.maker}${webToApp.api.endpoints.taskUpdates(taskId)}`;
+                    return axios.get(url,
+                    {
+                        headers:webToApp.headers
+                    });
+                }
+            },
+            payload: async (opts,userId) => {
+                const errors = [];
+                if (!opts.app_name?.trim()) errors.push("App namenya kudu diisi yak bree.. kalo kosong nanti apa nama appnya 😂 Ngawurrr....");
+                if (!opts.package_name?.trim()) errors.push(" Package namenya wajib diisi yak bree.. yakali Aplikasi kagak ada package name nya 😂");
+                if (!Number.isFinite(Number(opts.version)) || Number(opts.version)<1) errors.push("Version Appnya kudu diisi bree, contohnya kek begini (>=1)");
+                if (!webToApp.utils.isValidUrl(opts.website_url)) errors.push("Websitenya wajib diisi yak bree... Yakali webview kagak ada link webnya 🗿");
+                if (!webToApp.utils.isHexColor(opts.theme_color)) errors.push("Theme Colornya kudu diisi yak bree (hex, contohnya #3F51B5)");
+
+                let icon_base64;
+                if (opts.icon_url) {
+                    const result = await webToApp.utils.link2Base64(opts.icon_url);
+                    if (!result.success) errors.push(result.result.error);
+                    else icon_base64 = result.result.base64;
+                } else errors.push("❌ Iconnya cuman support PNG yak bree bawaan Appnya begitu..");
+
+                if (errors.length>0) 
+                    return { 
+                        success: false, 
+                        code: 400, 
+                        result:{ 
+                            error: "Validasinya gagal bree..."
+                        }
+                    };
+
+                return {
+                    success: true,
+                    code: 200,
+                    result:{
+                        app_name: opts.app_name,
+                        package_name: opts.package_name,
+                        version: Number(opts.version),
+                        website_url: opts.website_url,
+                        theme_color: opts.theme_color,
+                        features: Array.isArray(opts.features) ? opts.features : [],
+                        icon_base64,
+                        user_id: userId,
+                        user_agent: opts.user_agent || 'NB Android/1.0.0',
+                        progress_bar: opts.progress_bar || { style: "None", color: null },
+                        navigation_bar: opts.navigation_bar || {}
+                    }
+                };
+            },
+            task: async (taskId, intervalMs=5000, timeoutMs=10*60*1000) => {
+                const start = Date.now();
+                let completedCount = 0;
+                let lastSnapshot = null;
+                while (Date.now()-start < timeoutMs) {
+                    try {
+                        const { data:updates } = await webToApp.request.polling(taskId);
+                        lastSnapshot = updates;
+                        const pr = Number(updates?.data?.progress ?? 0);
+                        const progress = Math.max(0, Math.min(100, pr));
+                        const isCompleted = Boolean(updates?.data?.is_completed);
+                        const isFailed = Boolean(updates?.data?.is_failed);
+
+                        // Update progress UI
+                        document.getElementById('progress-bar').style.width = `${progress}%`;
+                        document.getElementById('progress-text').textContent = `Progress: ${progress.toFixed(1)}%`;
+
+                        if (isFailed) break;
+                        if (isCompleted) {
+                            completedCount++;
+                            if (completedCount>=2) {
+                                break;
+                            }
+                        }
+                        await new Promise(r=>setTimeout(r,intervalMs));
+                    } catch (error) {
+                        console.error("Error during polling:", error);
+                        break;
+                    }
+                }
+                return { completedCount,lastSnapshot };
+            },
+            register: async () => {
+                try {
+                    const sess = await webToApp.session.load();
+                    if (sess && new Date() < new Date(sess.expiresAt)) {
+                        return { 
+                            success: true, 
+                            code: 200, 
+                            result: sess 
+                        };
+                    }
+
+                    const email = webToApp.utils.randomEmail();
+                    const password = webToApp.utils.randomPassword();
+                    const { data: signup } = await webToApp.request.signUp(email, password);
+                    const { data: refreshed } = await webToApp.request.refreshToken(signup.refreshToken);
+
+                    const sesi = {
+                        email,
+                        password,
+                        localId: refreshed.user_id,
+                        idToken: refreshed.id_token,
+                        refreshToken: refreshed.refresh_token,
+                        expiresAt: webToApp.utils.expiresAt(Number(refreshed.expires_in))
+                    };
+                    await webToApp.session.save(sesi);
+                    return { 
+                        success: true, 
+                        code: 200, 
+                        result: sesi
+                    };
+                } catch (error) {
+                    return {
+                        success: false,
+                        code: error?.response?.status || 500,
+                        result: { 
+                            error: error.message || "Gagal melakukan registrasi"
+                        }
+                    };
+                }
+            },
+            generate: async (userSession, appInput) => {
+                try {
+                    const built = await webToApp.payload(appInput, userSession.localId);
+                    if (!built.success) {
+                        return { 
+                            success: false, 
+                            code:400, 
+                            result:{ 
+                                error: built.result.details || built.result.error
+                            }
+                        };
+                    }
+
+                    const { data: created } = await webToApp.request.webview(built.result);
+                    const taskId = created?.data?.task_id;
+                    if (!taskId) {
+                        return { 
+                            success: false, 
+                            code: 500, 
+                            result:{ 
+                                error: "Task ID tidak ditemukan"
+                            }
+                        };
+                    }
+
+                    const { completedCount, lastSnapshot } = await webToApp.task(taskId);
+                    const updates = lastSnapshot?.data;
+
+                    if (completedCount >= 2 && updates && !updates.is_failed && updates.zip_file_name) {
+                        const name = webToApp.utils.encodeFile(updates.zip_file_name);
+                        const bm = webToApp.api.base.maker;
+                        const url = "https://cg-web-to-app-maker.websitetoapp.net";
+
+                        return {
+                            success: true,
+                            code: 200,
+                            result:{
+                                task_id: updates.task_id || taskId,
+                                progress: updates.progress ?? 100,
+                                zip_file_name: updates.zip_file_name,
+                                links: {
+                                    dashboard: `${url}/creator/${updates.task_id || taskId}/${name}`,
+                                    apk: `${bm}/maker/download-apk/${updates.task_id || taskId}/${name}`,
+                                    full_package: `${bm}/maker/download_full_package/${updates.task_id || taskId}/${name}`
+                                }
+                            }
+                        };
+                    }
+
+                    return {
+                        success: true,
+                        code: 200,
+                        result:{
+                            task_id: taskId,
+                            status: "Building...",
+                            progress: updates?.progress ?? 0
+                        }
+                    };
+                } catch (error) {
+                    return {
+                        success: false,
+                        code: error?.response?.status || 500,
+                        result: { error: error.message || "Terjadi kesalahan saat membuat aplikasi" }
+                    };
+                }
+            }
+        };
+
+        // API Key (harus diganti dengan API key yang valid)
+        const apikey = 'AIzaSyBftbRylwXPJYC_9No_PjfjNHeyZGSeOqA';
+
+        // DOM Elements
+        const formSection = document.querySelector('section.bg-white');
+        const loadingSection = document.getElementById('loading-section');
+        const resultSection = document.getElementById('result-section');
+        const errorSection = document.getElementById('error-section');
+        const appForm = document.getElementById('app-form');
+        const generateBtn = document.getElementById('generate-btn');
+        const newAppBtn = document.getElementById('new-app-btn');
+        const tryAgainBtn = document.getElementById('try-again-btn');
+        const copyLinksBtn = document.getElementById('copy-links-btn');
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeColorInput = document.getElementById('theme_color');
+        const themeColorText = document.getElementById('theme_color_text');
+        const resultContent = document.getElementById('result-content');
+        const errorMessage = document.getElementById('error-message');
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sync color picker and text input
+            themeColorInput.addEventListener('input', function() {
+                themeColorText.value = this.value;
+            });
+            
+            themeColorText.addEventListener('input', function() {
+                if (this.value.match(/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/)) {
+                    themeColorInput.value = this.value;
+                }
+            });
+            
+            // Form submission
+            appForm.addEventListener('submit', handleFormSubmit);
+            
+            // Button events
+            newAppBtn.addEventListener('click', resetForm);
+            tryAgainBtn.addEventListener('click', resetForm);
+            copyLinksBtn.addEventListener('click', copyLinks);
+            themeToggle.addEventListener('click', toggleTheme);
+        });
+
+        // Form submission handler
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            // Validate form
+            if (!validateForm()) {
+                return;
+            }
+            
+            // Show loading section
+            showSection(loadingSection);
+            
+            // Get form data
+            const formData = new FormData(appForm);
+            const appInput = {
+                app_name: formData.get('app_name'),
+                package_name: formData.get('package_name'),
+                version: formData.get('version'),
+                website_url: formData.get('website_url'),
+                theme_color: formData.get('theme_color'),
+                icon_url: formData.get('icon_url'),
+                features: Array.from(formData.getAll('features'))
+            };
+            
+            try {
+                // Register or get existing session
+                const sessionResult = await webToApp.register();
+                if (!sessionResult.success) {
+                    throw new Error(sessionResult.result.error);
+                }
+                
+                // Generate app
+                const generateResult = await webToApp.generate(sessionResult.result, appInput);
+                
+                if (generateResult.success) {
+                    // Show success result
+                    displayResult(generateResult.result);
+                    showSection(resultSection);
+                } else {
+                    throw new Error(generateResult.result.error);
+                }
+            } catch (error) {
+                // Show error
+                displayError(error.message);
+                showSection(errorSection);
+            }
+        }
+
+        // Form validation
+        function validateForm() {
+            const formData = new FormData(appForm);
+            let isValid = true;
+            
+            // Clear previous errors
+            document.querySelectorAll('.error-message').forEach(el => el.remove());
+            document.querySelectorAll('input').forEach(input => {
+                input.classList.remove('border-red-500');
+            });
+            
+            // App name validation
+            if (!formData.get('app_name').trim()) {
+                showFieldError('app_name', 'Nama aplikasi wajib diisi');
+                isValid = false;
+            }
+            
+            // Package name validation
+            const packageName = formData.get('package_name').trim();
+            if (!packageName) {
+                showFieldError('package_name', 'Package name wajib diisi');
+                isValid = false;
+            } else if (!/^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+[0-9a-z_]$/i.test(packageName)) {
+                showFieldError('package_name', 'Format package name tidak valid. Contoh: com.nama.aplikasi');
+                isValid = false;
+            }
+            
+            // Version validation
+            const version = parseFloat(formData.get('version'));
+            if (!version || version < 1) {
+                showFieldError('version', 'Versi harus lebih besar atau sama dengan 1');
+                isValid = false;
+            }
+            
+            // Website URL validation
+            const websiteUrl = formData.get('website_url');
+            if (!websiteUrl) {
+                showFieldError('website_url', 'URL website wajib diisi');
+                isValid = false;
+            } else if (!webToApp.utils.isValidUrl(websiteUrl)) {
+                showFieldError('website_url', 'Format URL tidak valid');
+                isValid = false;
+            }
+            
+            // Theme color validation
+            const themeColor = formData.get('theme_color');
+            if (!themeColor || !webToApp.utils.isHexColor(themeColor)) {
+                showFieldError('theme_color_text', 'Format warna tidak valid. Gunakan format HEX seperti #3b82f6');
+                isValid = false;
+            }
+            
+            // Icon URL validation
+            const iconUrl = formData.get('icon_url');
+            if (!iconUrl) {
+                showFieldError('icon_url', 'URL icon wajib diisi');
+                isValid = false;
+            } else if (!webToApp.utils.isValidUrl(iconUrl)) {
+                showFieldError('icon_url', 'Format URL tidak valid');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+
+        // Show field error
+        function showFieldError(fieldId, message) {
+            const field = document.getElementById(fieldId);
+            field.classList.add('border-red-500');
+            
+            const errorElement = document.createElement('p');
+            errorElement.className = 'error-message text-red-500 text-xs mt-1';
+            errorElement.textContent = message;
+            
+            field.parentNode.appendChild(errorElement);
+        }
+
+        // Display result
+        function displayResult(result) {
+            resultContent.innerHTML = '';
+            
+            if (result.links) {
+                // Success case with download links
+                const html = `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 text-center">
+                            <span class="material-icons text-blue-600 text-3xl mb-2">dashboard</span>
+                            <h4 class="font-medium text-blue-800">Dashboard</h4>
+                            <a href="${result.links.dashboard}" target="_blank" class="text-blue-600 hover:text-blue-800 text-sm break-all">Lihat Dashboard</a>
+                        </div>
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
+                            <span class="material-icons text-green-600 text-3xl mb-2">android</span>
+                            <h4 class="font-medium text-green-800">APK File</h4>
+                            <a href="${result.links.apk}" target="_blank" class="text-green-600 hover:text-green-800 text-sm break-all">Download APK</a>
+                        </div>
+                        <div class="bg-purple-50 border border-purple-200 rounded-lg p-4 text-center">
+                            <span class="material-icons text-purple-600 text-3xl mb-2">folder_zip</span>
+                            <h4 class="font-medium text-purple-800">Full Package</h4>
+                            <a href="${result.links.full_package}" target="_blank" class="text-purple-600 hover:text-purple-800 text-sm break-all">Download ZIP</a>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-sm text-gray-600">
+                        <p><strong>Task ID:</strong> ${result.task_id}</p>
+                        <p><strong>Progress:</strong> ${result.progress}%</p>
+                        <p><strong>File Name:</strong> ${result.zip_file_name}</p>
+                    </div>
+                `;
+                resultContent.innerHTML = html;
+            } else {
+                // Still building case
+                const html = `
+                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                        <p class="text-yellow-700">Aplikasi Anda sedang dalam proses pembuatan. Silakan refresh halaman ini nanti untuk melihat hasilnya.</p>
+                    </div>
+                    <div class="mt-4 text-sm text-gray-600">
+                        <p><strong>Task ID:</strong> ${result.task_id}</p>
+                        <p><strong>Status:</strong> ${result.status}</p>
+                        <p><strong>Progress:</strong> ${result.progress}%</p>
+                    </div>
+                `;
+                resultContent.innerHTML = html;
+            }
+        }
+
+        // Display error
+        function displayError(message) {
+            errorMessage.textContent = message;
+        }
+
+        // Show specific section
+        function showSection(section) {
+            // Hide all sections
+            formSection.classList.add('hidden');
+            loadingSection.classList.add('hidden');
+            resultSection.classList.add('hidden');
+            errorSection.classList.add('hidden');
+            
+            // Show the requested section
+            section.classList.remove('hidden');
+        }
+
+        // Reset form
+        function resetForm() {
+            appForm.reset();
+            showSection(formSection);
+        }
+
+        // Copy links to clipboard
+        function copyLinks() {
+            const links = Array.from(document.querySelectorAll('#result-content a'))
+                .map(link => `${link.previousElementSibling.textContent}: ${link.href}`)
+                .join('\n');
+            
+            navigator.clipboard.writeText(links)
+                .then(() => {
+                    // Show success feedback
+                    const originalText = copyLinksBtn.innerHTML;
+                    copyLinksBtn.innerHTML = '<span class="material-icons mr-2">check</span>Tautan Disalin!';
+                    copyLinksBtn.classList.remove('bg-gray-200', 'text-gray-800');
+                    copyLinksBtn.classList.add('bg-green-600', 'text-white');
+                    
+                    setTimeout(() => {
+                        copyLinksBtn.innerHTML = originalText;
+                        copyLinksBtn.classList.remove('bg-green-600', 'text-white');
+                        copyLinksBtn.classList.add('bg-gray-200', 'text-gray-800');
+                    }, 2000);
+                })
+                .catch(err => {
+                    console.error('Failed to copy links: ', err);
+                });
+        }
+
+        // Toggle theme
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            themeToggle.innerHTML = isDark ? 
+                '<span class="material-icons text-yellow-300">light_mode</span>' : 
+                '<span class="material-icons text-gray-600">dark_mode</span>';
+            
+            // Save theme preference
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        }
+
+        // Initialize theme
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+                themeToggle.innerHTML = '<span class="material-icons text-yellow-300">light_mode</span>';
+            }
+        }
+
+        // Initialize
+        initTheme();
+    </script>
+</body>
+</html>
